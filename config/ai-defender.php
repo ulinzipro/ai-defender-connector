@@ -29,6 +29,18 @@ return [
     */
     'enabled' => env('AI_DEFENDER_ENABLED', true),
 
+        /*
+    |--------------------------------------------------------------------------
+    | Enable Enforcement
+    |--------------------------------------------------------------------------
+    |
+    | When true, block and rate_limit actions are enforced (requests are
+    | rejected with 403/429 before reaching your app). When false, events
+    | are still observed but no enforcement happens.
+    |
+    */
+    'enforce_enabled' => env('AI_DEFENDER_ENFORCE_ENABLED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Sample Rate

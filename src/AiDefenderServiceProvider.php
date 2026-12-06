@@ -6,6 +6,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\ServiceProvider;
 use Ulinzipro\AiDefender\Client\ApiClient;
 use Ulinzipro\AiDefender\Client\Batcher;
+use Ulinzipro\AiDefender\Http\Middleware\EnforceRequests;
 use Ulinzipro\AiDefender\Http\Middleware\ObserveRequests;
 
 class AiDefenderServiceProvider extends ServiceProvider
@@ -37,19 +38,21 @@ class AiDefenderServiceProvider extends ServiceProvider
             __DIR__ . '/../config/ai-defender.php' => config_path('ai-defender.php'),
         ], 'ai-defender-config');
 
-        // Register middleware alias so customers can attach it to route groups
         $router = $this->app['router'];
         $router->aliasMiddleware('ai-defender', ObserveRequests::class);
+        $router->aliasMiddleware('ai-defender-enforce', EnforceRequests::class);
 
-        // Append to web group by default (can be disabled via config)
+        // Auto-register middleware: enforce runs BEFORE observe.
         if (config('ai-defender.auto_register_middleware', true)) {
             $kernel = $this->app->make(Kernel::class);
+            $kernel->prependMiddlewareToGroup('web', EnforceRequests::class);
             $kernel->appendMiddlewareToGroup('web', ObserveRequests::class);
         }
 
         if ($this->app->runningInConsole()) {
             $this->commands([
                 Commands\FlushBuffer::class,
+                Commands\SyncPolicies::class,
             ]);
         }
     }
