@@ -5,13 +5,13 @@ namespace Ulinzipro\AiDefender\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Ulinzipro\AiDefender\Client\Batcher;
+use Ulinzipro\AiDefender\Client\ApiClient;
 use Ulinzipro\AiDefender\Support\EventBuilder;
 
 class ObserveRequests
 {
     public function __construct(
-        private Batcher $batcher,
+        private ApiClient $client,
         private EventBuilder $builder,
     ) {}
 
@@ -19,16 +19,17 @@ class ObserveRequests
     {
         $response = $next($request);
 
-        // Skip if disabled, sampling says no, or path is excluded
         if (! $this->shouldObserve($request)) {
             return $response;
         }
 
         try {
             $event = $this->builder->build($request, $response);
-            $this->batcher->add($event);
+
+            app()->terminating(function () use ($event): void {
+                $this->client->send([$event]);
+            });
         } catch (\Throwable $e) {
-            // Fail open — never break the customer's request
             report($e);
         }
 
@@ -41,15 +42,18 @@ class ObserveRequests
             return false;
         }
 
-        // Always skip excluded paths
         foreach (config('ai-defender.except', []) as $pattern) {
             if ($request->is($pattern)) {
                 return false;
             }
         }
 
-        // Sample rate check
         $sampleRate = (float) config('ai-defender.sample_rate', 0.1);
+
+        if ($sampleRate <= 0) {
+            return false;
+        }
+
         if ($sampleRate < 1.0 && mt_rand() / mt_getrandmax() > $sampleRate) {
             return false;
         }

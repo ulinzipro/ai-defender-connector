@@ -39,14 +39,14 @@ return [
     | are still observed but no enforcement happens.
     |
     */
-    'enforce_enabled' => env('AI_DEFENDER_ENFORCE_ENABLED', true),
+    'enforce_enabled' => env('AI_DEFENDER_ENFORCE_ENABLED', false),
 
     /*
     |--------------------------------------------------------------------------
     | Sample Rate
     |--------------------------------------------------------------------------
     |
-    | Fraction of requests to observe (0.0 to 1.0). Bots repeat — 10% sampling
+    | Fraction of requests to observe (0.0 to 1.0). Bots repeat â€” 10% sampling
     | captures ~99% of the signal at 10% of the cost.
     |
     */
@@ -88,10 +88,5 @@ return [
     */
     'timeout' => (int) env('AI_DEFENDER_TIMEOUT', 2),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Batch Size
-    |--------------------------------------------------------------------------
-    */
-    'batch_size' => (int) env('AI_DEFENDER_BATCH_SIZE', 100),
+
 ];

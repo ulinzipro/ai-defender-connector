@@ -12,7 +12,7 @@ class EnforceRequests
     public function handle(Request $request, Closure $next): Response
     {
         // If enforcement is disabled, pass through
-        if (! config('ai-defender.enforce_enabled', true)) {
+        if (! config('ai-defender.enforce_enabled', false)) {
             return $next($request);
         }
 
